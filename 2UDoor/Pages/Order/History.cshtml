@@ -1,0 +1,70 @@
+﻿@page
+@model _2UDoor.Pages.Order.HistoryModel
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary mb-3"><i class="bi bi-clock-history"></i> Lịch Sử Đơn Hàng</h3>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @Model.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-hover align-middle">
+            <thead class="bg-light">
+                <tr>
+                    <th>Mã Đơn</th>
+                    <th>Ngày Đặt</th>
+                    <th>Cửa Hàng</th>
+                    <th>Tổng Tiền</th>
+                    <th>Trạng Thái</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.MyOrders != null && Model.MyOrders.Rows.Count > 0)
+                {
+                    @foreach (System.Data.DataRow row in Model.MyOrders.Rows)
+                    {
+                        string status = row["Status"].ToString();
+                        string badgeClass = status == "Completed" ? "bg-success" :
+                        status == "Cancelled" ? "bg-danger" : "bg-warning text-dark";
+
+                        <tr>
+                            <td class="fw-bold">@row["Order_ID"]</td>
+                            <td>@Convert.ToDateTime(row["Created_Time"]).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@row["Merchant_Name"]</td>
+                            <td class="fw-bold text-primary">@string.Format("{0:N0}", row["Total_Amount"]) đ</td>
+                            <td><span class="badge @badgeClass">@status</span></td>
+                            <td>
+                                @if (status != "Completed" && status != "Cancelled")
+                                {
+                                    <form method="post" asp-page-handler="Confirm">
+                                        <input type="hidden" name="orderId" value="@row["Order_ID"]" />
+                                        <button class="btn btn-sm btn-outline-success fw-bold">
+                                            <i class="bi bi-check2-circle"></i> Đã nhận hàng
+                                        </button>
+                                    </form>
+                                }
+                                else if (status == "Completed")
+                                {
+                                    <span class="text-success small"><i class="bi bi-star-fill"></i> Đã đánh giá</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center py-4">Bạn chưa có đơn hàng nào.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

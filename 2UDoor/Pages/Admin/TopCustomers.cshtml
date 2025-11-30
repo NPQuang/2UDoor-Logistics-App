@@ -1,0 +1,74 @@
+﻿@page
+@model _2UDoor.Pages.Admin.TopCustomersModel
+@{
+    ViewData["Title"] = "Báo cáo khách hàng VIP";
+}
+
+<div class="container mt-4">
+    <h2 class="text-danger fw-bold mb-4">👑 Báo Cáo Khách Hàng VIP</h2>
+
+    <div class="card bg-light mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Tháng:</label>
+                    <input type="number" asp-for="Month" class="form-control" min="1" max="12" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Năm:</label>
+                    <input type="number" asp-for="Year" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Mức chi tiêu tối thiểu (VND):</label>
+                    <input type="number" asp-for="MinSpend" class="form-control" step="10000" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Lọc Báo Cáo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Hạng</th>
+                    <th>Mã KH</th>
+                    <th>Tên Khách Hàng</th>
+                    <th>SĐT</th>
+                    <th class="text-center">Số Đơn Đã Mua</th>
+                    <th class="text-end">Tổng Tiền (VND)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ReportData != null && Model.ReportData.Rows.Count > 0)
+                {
+                    int rank = 1;
+                    foreach (System.Data.DataRow row in Model.ReportData.Rows)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold">#@rank</td>
+                            <td>@row["Customer_ID"]</td>
+                            <td>@row["Customer_Name"]</td>
+                            <td>@row["Phone_Number"]</td>
+                            <td class="text-center">@row["Total_Orders"]</td>
+                            <td class="text-end fw-bold text-success">
+                                @string.Format("{0:N0}", row["Total_Spent"]) đ
+                            </td>
+                        </tr>
+                        rank++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Không tìm thấy khách hàng nào đạt mức chi tiêu này trong tháng @Model.Month/@Model.Year.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

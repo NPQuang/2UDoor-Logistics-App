@@ -1,0 +1,35 @@
+﻿@page
+@model _2UDoor.Pages.LoginModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="container mt-5" style="max-width: 400px;">
+    <div class="card shadow">
+        <div class="card-body">
+            <h2 class="text-center text-primary mb-4">🚀 Đăng nhập</h2>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMsg))
+            {
+                <div class="alert alert-danger text-center">@Model.ErrorMsg</div>
+            }
+
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Email:</label>
+                    <input type="email" asp-for="Email" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu:</label>
+                    <input type="password" asp-for="Password" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <span>Chưa có tài khoản? </span>
+                <a asp-page="/Register" class="fw-bold">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+</div>

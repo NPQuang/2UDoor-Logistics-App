@@ -1,0 +1,52 @@
+﻿@page
+@model _2UDoor.Pages.RegisterModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="text-center text-success mb-4">📝 Đăng Ký Mới</h2>
+
+            @if (!string.IsNullOrEmpty(Model.Message))
+            {
+                <div class="alert alert-warning text-center">@Model.Message</div>
+            }
+
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Họ và Tên:</label>
+                    <input type="text" asp-for="FullName" class="form-control" required placeholder="Nguyễn Văn A" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Số CCCD / SSN:</label>
+                    <input type="text" asp-for="CCCD" class="form-control" required placeholder="001099..." />
+                    <small class="text-muted">Dùng để định danh, không được trùng.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email:</label>
+                    <input type="email" asp-for="Email" class="form-control" required placeholder="email@example.com" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Số điện thoại:</label>
+                    <input type="text" asp-for="Phone" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu:</label>
+                    <input type="password" asp-for="Password" class="form-control" required />
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Tạo tài khoản</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a asp-page="/Login">Quay lại Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,114 @@
+﻿@page
+@model _2UDoor.Pages.Admin.OrderManagementModel
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+}
+
+<div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger fw-bold"><i class="bi bi-box-seam-fill"></i> Quản Lý Đơn Hàng</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary">Quay lại Trang chủ</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @Model.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between">
+            <h5 class="mb-0">Danh sách toàn bộ đơn hàng</h5>
+            <span class="badge bg-light text-dark">Tổng: @(Model.AllOrders?.Rows.Count ?? 0)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="bg-light text-uppercase small text-muted">
+                        <tr>
+                            <th class="ps-4">Mã Đơn</th>
+                            <th>Ngày Tạo</th>
+                            <th>Khách Hàng</th>
+                            <th>Cửa Hàng</th>
+                            <th>Tổng Tiền</th>
+                            <th>Trạng Thái</th>
+                            <th class="text-center">Thao Tác Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.AllOrders != null && Model.AllOrders.Rows.Count > 0)
+                        {
+                            @foreach (System.Data.DataRow row in Model.AllOrders.Rows)
+                            {
+                                string status = row["Status"].ToString();
+                                // Logic màu sắc cho Badge trạng thái
+                                string badgeClass = status switch
+                                {
+                                    "Completed" => "bg-success",
+                                    "Cancelled" => "bg-danger",
+                                    "Created" => "bg-primary",
+                                    "Accepted" => "bg-info text-dark",
+                                    "InProgress" => "bg-warning text-dark",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">@row["Order_ID"]</td>
+                                    <td>@Convert.ToDateTime(row["Created_Time"]).ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@row["Customer_Name"]</td>
+                                    <td>
+                                        <i class="bi bi-shop"></i> @row["Merchant_Name"]
+                                    </td>
+                                    <td class="fw-bold text-success">
+                                        @string.Format("{0:N0}", row["Final_Amount"]) đ
+                                    </td>
+                                    <td>
+                                        <span class="badge @badgeClass rounded-pill px-3">@status</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (status != "Completed" && status != "Cancelled")
+                                        {
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <form method="post" asp-page-handler="UpdateStatus">
+                                                    <input type="hidden" name="orderId" value="@row["Order_ID"]" />
+                                                    <input type="hidden" name="newStatus" value="Completed" />
+                                                    <button type="submit" class="btn btn-sm btn-success" title="Xác nhận giao xong">
+                                                        <i class="bi bi-check-lg"></i> Xong
+                                                    </button>
+                                                </form>
+
+                                                <form method="post" asp-page-handler="UpdateStatus"
+                                                      onsubmit="return confirm('Bạn chắc chắn muốn HỦY đơn hàng này?');">
+                                                    <input type="hidden" name="orderId" value="@row["Order_ID"]" />
+                                                    <input type="hidden" name="newStatus" value="Cancelled" />
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Hủy đơn">
+                                                        <i class="bi bi-x-lg"></i> Hủy
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small fst-italic">🔒 Đã đóng</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    Chưa có đơn hàng nào trong hệ thống.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
